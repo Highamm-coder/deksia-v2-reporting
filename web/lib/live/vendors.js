@@ -16,7 +16,7 @@ const env = (k) => (process.env[k] || "").trim();
 
 // What each source needs. A missing name is reported on the page so Matt knows what to set.
 export const REQUIRED_ENV = {
-  google_ads: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN", "GOOGLE_ADS_DEVELOPER_TOKEN", "GOOGLE_ADS_LOGIN_CUSTOMER_ID"],
+  google_ads: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN", "GOOGLE_ADS_LOGIN_CUSTOMER_ID"],
   ga4: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN"],
   search_console: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET", "GOOGLE_OAUTH_REFRESH_TOKEN"],
   callrail: ["CALLRAIL_API_KEY"],
@@ -80,8 +80,10 @@ async function gadsQuery(cid, gaql, ops) {
       const r = await fetchT(`https://googleads.googleapis.com/${v}/customers/${id}/googleAds:searchStream`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${tok}`, "developer-token": env("GOOGLE_ADS_DEVELOPER_TOKEN"),
-          "login-customer-id": login, "Content-Type": "application/json",
+          Authorization: `Bearer ${tok}`, "login-customer-id": login, "Content-Type": "application/json",
+          // Optional: Google's API Center says (2026-11) developer tokens are no longer required
+          // and access levels live on the Cloud project. Sent when set, omitted when not.
+          ...(env("GOOGLE_ADS_DEVELOPER_TOKEN") ? { "developer-token": env("GOOGLE_ADS_DEVELOPER_TOKEN") } : {}),
         },
         body: JSON.stringify({ query: gaql }),
       }, 60000);
